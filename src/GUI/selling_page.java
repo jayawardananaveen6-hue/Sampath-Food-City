@@ -1,22 +1,111 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package GUI;
 
-/**
- *
- * @author USER
- */
+import Code.product_code;
+import code.read_cvs;
+import data.load_data;
+import java.awt.print.PrinterException;
+import java.io.File;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartFrame;
+import org.jfree.chart.JFreeChart;
+import org.jfree.data.category.DefaultCategoryDataset;
+
 public class selling_page extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(selling_page.class.getName());
 
-    /**
-     * Creates new form selling_page
-     */
     public selling_page() {
         initComponents();
+        show_product();
+
+    }
+
+    //load data Code
+    private List<read_cvs> loadedData;
+
+    private void loadCSV() {
+        JFileChooser fileChooser = new JFileChooser();
+        int result = fileChooser.showOpenDialog(this);
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File selectedFile = fileChooser.getSelectedFile();
+            loadedData = load_data.loadcsv(selectedFile);
+            displayDataTable(loadedData);
+        }
+    }
+
+    private void displayDataTable(List<read_cvs> dataList) {
+        DefaultTableModel model = (DefaultTableModel) tblProduct.getModel();
+        model.setRowCount(0);
+        for (int i = 0; i < dataList.size(); i++) {
+            read_cvs row = dataList.get(i);
+            model.addRow(new Object[]{
+                row.getTransactionID(),
+                row.getCustomerID(),
+                row.getProductID(),
+                row.getProductName(),
+                row.getQuantity(),
+                row.getPriceperUnit(),
+                row.getDate(),
+                row.getTotalPrice(),
+                row.getRegion()
+
+            });
+        }
+    }
+
+    //retriew Code
+    public ArrayList<product_code> ProductList() {
+        ArrayList<product_code> ProductList = new ArrayList<>();
+        try {
+            Connection con;
+            Statement st;
+            con = db.database.getConnection();
+            st = con.createStatement();
+            String query = "Select * from sales order by TotalPrice desc";
+            ResultSet rs = st.executeQuery(query);
+            product_code pro;
+            while (rs.next()) {
+                pro = new product_code(rs.getInt("TransactionID"), rs.getInt("CustomerID"), rs.getInt("ProductID"), rs.getString("ProductName"), rs.getDouble("Quantity"), rs.getDouble("PriceperUnit"), rs.getString("Date"), rs.getDouble("TotalPrice"), rs.getString("Region"));
+                ProductList.add(pro);
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e);
+        }
+        return ProductList;
+    }
+
+    public void show_product() {
+        ArrayList<product_code> list = ProductList();
+        DefaultTableModel model = (DefaultTableModel) tblProduct.getModel();
+        Object[] row = new Object[9];
+
+        for (int i = 0; i < list.size(); i++) {
+            row[0] = list.get(i).getTransactionID();
+            row[1] = list.get(i).getCustomerID();
+            row[2] = list.get(i).getProductID();
+            row[3] = list.get(i).getProductName();
+            row[4] = list.get(i).getQuantity();
+            row[5] = list.get(i).getPriceperUnit();
+            row[6] = list.get(i).getDate();
+            row[7] = list.get(i).getTotalPrice();
+            row[8] = list.get(i).getRegion();
+
+            model.addRow(row);
+        }
+
     }
 
     /**
@@ -28,35 +117,57 @@ public class selling_page extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel3 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        btnPrint = new javax.swing.JButton();
+        btnBarChart = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jButton1 = new javax.swing.JButton();
+        tblProduct = new javax.swing.JTable();
+        jLabel4 = new javax.swing.JLabel();
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel3.setText("Sampath Food City Sales Data Analysis System");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel1.setText("Welcome to Sampath Food City Sales Data Analysis System");
+        jPanel1.setBackground(new java.awt.Color(255, 255, 153));
 
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setText("Sampath Food City ");
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel2.setText("Best-Selling Products Analysis ");
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        btnPrint.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrint.setText("Print");
+        btnPrint.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPrintActionPerformed(evt);
+            }
+        });
+
+        btnBarChart.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnBarChart.setText("Bar Chart");
+        btnBarChart.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBarChartActionPerformed(evt);
+            }
+        });
+
+        tblProduct.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Transaction ID", "CustomerID", "ProductID", "ProductName", "Quantity", "PriceperUnit", "Date", "TotalPrice", "Region"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblProduct);
 
-        jButton1.setText("Export as PDF");
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel4.setText("Sales Data Analysis System");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -65,43 +176,45 @@ public class selling_page extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(196, 196, 196)
-                        .addComponent(jLabel2))
+                        .addGap(34, 34, 34)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(btnPrint)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnBarChart))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 766, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel2)))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(117, 117, 117)
+                        .addGap(249, 249, 249)
+                        .addComponent(jLabel4))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(296, 296, 296)
                         .addComponent(jLabel1)))
-                .addContainerGap(20, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 360, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(66, 66, 66))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addComponent(jButton1)
-                        .addGap(205, 205, 205))))
+                .addContainerGap(36, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(21, 21, 21)
+                .addGap(13, 13, 13)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel2)
-                .addGap(29, 29, 29)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 252, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(39, 39, 39)
-                .addComponent(jButton1)
-                .addContainerGap(72, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnBarChart)
+                    .addComponent(btnPrint))
+                .addContainerGap(32, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -110,6 +223,160 @@ public class selling_page extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrintActionPerformed
+        // TODO add your handling code here:
+
+        //Print Code
+        try {
+            boolean complete = tblProduct.print(JTable.PrintMode.FIT_WIDTH,
+                    new MessageFormat("Datas"),
+                    new MessageFormat("Page {0}"));
+            if (complete) {
+                JOptionPane.showMessageDialog(null, "Complete");
+            } else {
+                JOptionPane.showMessageDialog(null, "Not Complete");
+            }
+        } catch (PrinterException e) {
+            JOptionPane.showMessageDialog(null, e);
+        }
+    }//GEN-LAST:event_btnPrintActionPerformed
+
+    private void btnBarChartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBarChartActionPerformed
+        // TODO add your handling code here:
+      DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        double priceFish = 0;
+        double priceBeef = 0;
+        double priceChiken = 0;
+        double priceyogurt = 0;
+        double priceCereal = 0;
+        double priceCheese = 0;
+        double priceBread = 0;
+        double priceBanana = 0;
+        double priceMilk = 0;
+        double priceApple = 0;
+        
+        
+        //variable diclerations here
+
+        try {
+            Connection con;
+            PreparedStatement pst;
+            Statement st;
+            con = db.database.getConnection();
+            st = con.createStatement();
+
+            //Fish
+            String queryFish = "select sum(totalprice) as Total from sales where productname = 'fish' ";
+            ResultSet rs = st.executeQuery(queryFish);
+
+            if (rs.next()) {
+                priceFish = rs.getDouble("Total");
+            }
+
+            //Beef
+            String queryBeef = "select sum(totalprice) as Total from sales where productname = 'Beef' ";
+            rs = st.executeQuery(queryBeef);
+
+            if (rs.next()) {
+                priceBeef = rs.getDouble("Total");
+            }
+
+            //chicken
+            String queryChicken = "select sum(totalprice) as Total from sales where productname = 'Chicken' ";
+            rs = st.executeQuery(queryChicken);
+
+            if (rs.next()) {
+                priceChiken = rs.getDouble("Total");
+            }
+            
+            //Yogurt
+            String queryYogurt = "select sum(totalprice) as Total from sales where productname = 'Yogurt' ";
+            rs = st.executeQuery(queryYogurt);
+
+            if (rs.next()) {
+                priceyogurt = rs.getDouble("Total");
+            }
+            
+            //Cereal
+            String queryCareal = "select sum(totalprice) as Total from sales where productname = 'Cereal' ";
+            rs = st.executeQuery(queryCareal);
+
+            if (rs.next()) {
+                priceCereal = rs.getDouble("Total");
+            }
+            
+            //Cheese
+            String queryCheese = "select sum(totalprice) as Total from sales where productname = 'Cheese' ";
+            rs = st.executeQuery(queryCheese);
+
+            if (rs.next()) {
+                priceCheese = rs.getDouble("Total");
+            }
+            
+            //Bread
+            String queryBread = "select sum(totalprice) as Total from sales where productname = 'Bread' ";
+            rs = st.executeQuery(queryBread);
+
+            if (rs.next()) {
+                priceBread = rs.getDouble("Total");
+            }
+            
+            //Banana
+            String queryBanana = "select sum(totalprice) as Total from sales where productname = 'Banana' ";
+            rs = st.executeQuery(queryBanana);
+
+            if (rs.next()) {
+                priceBanana = rs.getDouble("Total");
+            }
+            
+            //Milk
+            String queryMilk = "select sum(totalprice) as Total from sales where productname = 'Milk' ";
+            rs = st.executeQuery(queryMilk);
+
+            if (rs.next()) {
+                priceMilk = rs.getDouble("Total");
+            }
+            
+            //Apple
+            String queryApple = "select sum(totalprice) as Total from sales where productname = 'Apple' ";
+            rs = st.executeQuery(queryApple);
+
+            if (rs.next()) {
+                priceApple = rs.getDouble("Total");
+            }
+            
+            
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e);
+        }
+        
+        
+
+        // Add data (Product name, Sales value, Category)
+        dataset.addValue(priceFish, "Sales", "Fish");
+        dataset.addValue(priceBeef, "Sales", "Beef");
+        dataset.addValue(priceChiken, "Sales", "Chicken");
+        dataset.addValue(priceyogurt, "Sales", "Yogurt");
+        dataset.addValue(priceCereal, "Sales", "Cereal");
+        dataset.addValue(priceCheese, "Sales", "Cheese");
+        dataset.addValue(priceBread, "Sales", "Bread");
+        dataset.addValue(priceBanana, "Sales", "Banana");
+        dataset.addValue(priceMilk, "Sales", "Milk");
+        dataset.addValue(priceApple, "Sales", "Apple");
+        // Create the bar chart
+        JFreeChart chart = ChartFactory.createBarChart(
+                "Best Selling Products", // Chart title
+                "Product Name", // X-axis label
+                "Total Sales (Rs)", // Y-axis label
+                dataset // Dataset
+        );
+
+        // Display the chart in a frame
+        ChartFrame frame = new ChartFrame("Best Selling Products", chart);
+        frame.setVisible(true);
+        frame.setSize(600, 500);
+    }//GEN-LAST:event_btnBarChartActionPerformed
 
     /**
      * @param args the command line arguments
@@ -137,11 +404,14 @@ public class selling_page extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton btnBarChart;
+    private javax.swing.JButton btnPrint;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JTable tblProduct;
     // End of variables declaration//GEN-END:variables
 }
